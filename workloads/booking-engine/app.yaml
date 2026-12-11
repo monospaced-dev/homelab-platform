@@ -29,7 +29,7 @@ spec:
         # storage/ is an emptyDir (the root filesystem is read-only), so the
         # folders Laravel expects inside it are created fresh on each start.
         - name: prepare-storage
-          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:1259b50083777408b2291b1edc5e337f49d226ca173ea8d99d2e9209c9046ab0
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:d6d8efac40bcda3f1eefe497306c34b564d0822fb48be8d6ab51caca790873a3
           command:
             - mkdir
             - -p
@@ -56,7 +56,7 @@ spec:
               memory: 32Mi
       containers:
         - name: fpm
-          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:1259b50083777408b2291b1edc5e337f49d226ca173ea8d99d2e9209c9046ab0
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:d6d8efac40bcda3f1eefe497306c34b564d0822fb48be8d6ab51caca790873a3
           envFrom:
             - configMapRef:
                 name: booking-engine-env
@@ -84,7 +84,7 @@ spec:
             limits:
               memory: 256Mi
         - name: nginx
-          image: ghcr.io/monospaced-dev/booking-engine-nginx@sha256:293442b6bd115f09cf56985e0610ad922fc23eea789f37761d3b445332fe9f0a
+          image: ghcr.io/monospaced-dev/booking-engine-nginx@sha256:ecbcdbda81ec5ffd3de69e3d711f76f19c2b71cfdf53742e51620b7a37baff70
           ports:
             - name: http
               containerPort: 8080
