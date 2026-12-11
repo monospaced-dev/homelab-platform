@@ -9,7 +9,8 @@ spec:
     - {kind: ValidatingPolicy, name: disallow-host-ports}
     - {kind: ValidatingPolicy, name: disallow-capabilities}
     - {kind: ValidatingPolicy, name: disallow-capabilities-strict}
-    - {kind: ValidatingPolicy, name: require-run-as-nonroot}  
+    - {kind: ValidatingPolicy, name: require-run-as-nonroot}
+    - {kind: ValidatingPolicy, name: disallow-host-probes}
   matchConditions:
     - name: metallb-speaker
       expression: >-
@@ -21,4 +22,5 @@ spec:
     reason: "MetalLB L2 mode: the speaker answers ARP for LoadBalancer IPs (10.20.10.1-50) on the node's own network interface, which requires hostNetwork (so its listening ports, e.g. memberlist 7946, are host ports) and the NET_RAW capability, and runs as root to use them"
     compensating-controls: "seccomp RuntimeDefault applied; FRR/BGP backend disabled (not used in L2 mode), removing a second privileged component; namespace writable only by cluster admins and Argo CD"
     scope: "DaemonSet metallb-speaker in metallb-system only"
-    reviewed: "2026-09-26"
+    host-probes: "the speaker chart hard-codes httpGet.host: 127.0.0.1 on its liveness/readiness probes (it runs with hostNetwork, so the health endpoint listens on the node loopback); not configurable via values. disallow-host-probes was added in kyverno-policies 3.10.0"
+    reviewed: "2026-12-11"
