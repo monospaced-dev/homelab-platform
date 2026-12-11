@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://charts.longhorn.io
     chart: longhorn
-    targetRevision: 1.12.1
+    targetRevision: 1.13.0
     helm:
       valuesObject:
         # k3s kubelet root dir. Set explicitly so the driver-deployer skips its
