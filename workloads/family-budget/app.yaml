@@ -29,7 +29,7 @@ spec:
         # storage/ is an emptyDir (the root filesystem is read-only), so the folders Laravel expects
         # inside it are created fresh on each start.
         - name: prepare-storage
-          image: ghcr.io/monospaced-dev/family-budget-fpm@sha256:e2bbb47ccf8aa66e55b9b7e7555881ba4a92beb67be3c814a5e5dc17abce4a7b
+          image: ghcr.io/monospaced-dev/family-budget-fpm@sha256:275a943f11aad64513c79d3ecedb892a439bbd6aaa1a1f26d4b5bd568d2f67f2
           command:
             - mkdir
             - -p
@@ -56,7 +56,7 @@ spec:
               memory: 32Mi
       containers:
         - name: fpm
-          image: ghcr.io/monospaced-dev/family-budget-fpm@sha256:e2bbb47ccf8aa66e55b9b7e7555881ba4a92beb67be3c814a5e5dc17abce4a7b
+          image: ghcr.io/monospaced-dev/family-budget-fpm@sha256:275a943f11aad64513c79d3ecedb892a439bbd6aaa1a1f26d4b5bd568d2f67f2
           envFrom:
             - configMapRef:
                 name: family-budget-env
@@ -84,7 +84,7 @@ spec:
             limits:
               memory: 256Mi
         - name: nginx
-          image: ghcr.io/monospaced-dev/family-budget-nginx@sha256:70894fc7f1776cd5d1e18927ee56befb2b7ff066753626f445d19e3e23156b36
+          image: ghcr.io/monospaced-dev/family-budget-nginx@sha256:21c5aaf0ae6d5338a29364933616b8c81bc60e87321edb7b066075c3c4045ecb
           ports:
             - name: http
               containerPort: 8080
