@@ -29,7 +29,7 @@ spec:
       containers:
         - name: migrate
           # Same fpm image as the app, by digest (Kyverno requires it).
-          image: ghcr.io/monospaced-dev/family-budget-fpm@sha256:e2bbb47ccf8aa66e55b9b7e7555881ba4a92beb67be3c814a5e5dc17abce4a7b
+          image: ghcr.io/monospaced-dev/family-budget-fpm@sha256:275a943f11aad64513c79d3ecedb892a439bbd6aaa1a1f26d4b5bd568d2f67f2
           command:
             - sh
             - -c
