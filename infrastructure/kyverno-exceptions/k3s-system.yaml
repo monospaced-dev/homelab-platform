@@ -28,6 +28,7 @@ metadata:
   namespace: kyverno
 spec:
   policyRefs:
+    - {kind: ValidatingPolicy, name: disallow-capabilities-strict}
     - {kind: ValidatingPolicy, name: restrict-seccomp-strict}
   matchConditions:
     - name: metrics-server-in-kube-system
@@ -35,9 +36,10 @@ spec:
         ((has(object.metadata.namespace) && object.metadata.namespace == 'kube-system') ||
          (has(request.namespace) && request.namespace == 'kube-system')) &&
         has(object.metadata.labels) &&
-        object.metadata.labels['k8s-app'] == 'kube-dns'
+        object.metadata.labels['k8s-app'] == 'metrics-server'
   properties:
-    reason: "k3s-managed metrics-server; missing only a seccomp profile; manifest re-applied by k3s on restart"
+    reason: "k3s-managed metrics-server; does not set a seccomp profile or drop ALL capabilities; manifest re-applied by k3s on restart"
     compensating-controls: "kube-system writable only by cluster admins; version tracked with k3s upgrades"
     scope: "Deployment metrics-server in kube-system only"
-    reviewed: "2026-09-26"
+    fix-2026-12-11: "matchCondition previously matched k8s-app=kube-dns (copied from the CoreDNS exception), so this exception never applied to metrics-server"
+    reviewed: "2026-12-11"
