@@ -1,0 +1,13 @@
+# Argo CD Helm values (release "argocd" in namespace "argocd", chart argo/argo-cd).
+#
+# Argo CD is the one component installed by hand with Helm, not by Argo itself.
+# It currently runs on chart defaults: `helm get values argocd -n argocd` returns null.
+# Keep any future overrides here so a rebuild reproduces the same install:
+#
+#   helm upgrade --install argocd argo/argo-cd -n argocd --create-namespace \
+#     --version <chart-version> -f bootstrap/argocd/values.yaml
+#
+# Chart version history:
+#   10.9.2  (Argo CD v3.5.3)  - initial install, Sept 25, 2026
+#   10.20.9 (Argo CD v3.6.6)  - Dec 11, 2026
+{}
