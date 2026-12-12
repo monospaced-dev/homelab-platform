@@ -25,8 +25,8 @@ spec:
         - {protocol: UDP, port: 53}
         - {protocol: TCP, port: 53}
 ---
-# The app and the migrate Job may talk to Postgres, and nothing else.
-# No internet, no Kubernetes API. No ingress to the app yet: it's internal
+# The app, the migrate Job and the webhook worker may talk to Postgres. The
+# app and the Job reach nothing else: no internet, no Kubernetes API. No ingress to the app yet: it's internal
 # only, and its one consumer (inspector-service) is paused. Add an ingress
 # rule from that namespace when it comes back.
 apiVersion: networking.k8s.io/v1
@@ -38,7 +38,7 @@ spec:
   podSelector:
     matchExpressions:
       - {key: app.kubernetes.io/name, operator: In, values: [booking-engine]}
-      - {key: app.kubernetes.io/component, operator: In, values: [app, migrate]}
+      - {key: app.kubernetes.io/component, operator: In, values: [app, migrate, webhooks]}
   policyTypes: [Egress]
   egress:
     - to:
@@ -65,7 +65,7 @@ spec:
         - podSelector:
             matchExpressions:
               - {key: app.kubernetes.io/name, operator: In, values: [booking-engine]}
-              - {key: app.kubernetes.io/component, operator: In, values: [app, migrate]}
+              - {key: app.kubernetes.io/component, operator: In, values: [app, migrate, webhooks]}
       ports:
         - {protocol: TCP, port: 5432}
 ---
@@ -89,3 +89,37 @@ spec:
             matchLabels: {app.kubernetes.io/name: prometheus}
       ports:
         - {protocol: TCP, port: 8080}
+---
+# The webhook worker may call the public internet on 443, and nothing private.
+# The app already refuses webhook URLs that resolve to private addresses
+# (SSRF protection); this is the backstop if that check ever has a bug. The
+# except list covers the home LAN, the cluster's pod and service ranges
+# (10.42/16, 10.43/16 are inside 10/8), Tailscale (100.64/10), loopback, and
+# link-local (cloud metadata lives at 169.254.169.254).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: webhooks-to-internet
+  namespace: booking-engine
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: booking-engine
+      app.kubernetes.io/component: webhooks
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 224.0.0.0/4
+              - 240.0.0.0/4
+      ports:
+        - {protocol: TCP, port: 443}

@@ -31,7 +31,7 @@ spec:
       containers:
         - name: migrate
           # Same fpm image as the app, by digest (Kyverno requires it).
-          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:e242d834d93ee617ac0575507ff2848531cb0935b33de9a3d3e00c8f4f6cf92b
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:d83d5cd50bd174392dd1a8489b6201fa11ad31d74ab212e338ca9f78e529980d
           command:
             - sh
             - -c
