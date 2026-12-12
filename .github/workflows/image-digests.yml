@@ -55,7 +55,7 @@ jobs:
           done
           dir=workloads/booking-engine
           sed -E -i "s#(image: postgres:17@)sha256:[a-f0-9]{64}#\1${PG}#" "$dir/postgres.yaml"
-          sed -E -i "s#(booking-engine-fpm@)sha256:[a-f0-9]{64}#\1${FPM}#g" "$dir/app.yaml" "$dir/migrate-job.yaml"
+          sed -E -i "s#(booking-engine-fpm@)sha256:[a-f0-9]{64}#\1${FPM}#g" "$dir/app.yaml" "$dir/migrate-job.yaml" "$dir/webhook-worker.yaml"
           sed -E -i "s#(booking-engine-nginx@)sha256:[a-f0-9]{64}#\1${NGINX}#g" "$dir/app.yaml"
           # family-budget: same Postgres pin (database and backup job), and its own two images.
           fb=workloads/family-budget

@@ -1,0 +1,95 @@
+# The webhook worker: the same booking-engine image as the app, running
+# `php artisan webhooks:work` instead of php-fpm. It sends webhook deliveries
+# (with retries) and expires lapsed holds on time. It serves nothing, so it has
+# no Service and no ports. Its network access is in networkpolicy.yaml:
+# Postgres, DNS, and public internet on 443 only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-engine-webhooks
+  namespace: booking-engine
+  annotations:
+    # Same wave as the app: after the migrate Job (wave 2) has created the
+    # webhook tables.
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  # One is enough. More would be safe (each claims different deliveries),
+  # but would only add load.
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: booking-engine
+      app.kubernetes.io/component: webhooks
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: booking-engine
+        app.kubernetes.io/component: webhooks
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # On shutdown the worker finishes the delivery in hand (it traps
+      # SIGTERM); a receiver gets 5 seconds, so 30 is plenty.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: prepare-storage
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:e242d834d93ee617ac0575507ff2848531cb0935b33de9a3d3e00c8f4f6cf92b
+          command:
+            - mkdir
+            - -p
+            - /var/www/html/storage/framework/cache
+            - /var/www/html/storage/framework/views
+            - /var/www/html/storage/logs
+          securityContext:
+            runAsUser: 33
+            runAsGroup: 33
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: storage
+              mountPath: /var/www/html/storage
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+      containers:
+        - name: worker
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:e242d834d93ee617ac0575507ff2848531cb0935b33de9a3d3e00c8f4f6cf92b
+          command: ["php", "artisan", "webhooks:work"]
+          envFrom:
+            - configMapRef:
+                name: booking-engine-env
+            - secretRef:
+                name: booking-engine-secrets
+          securityContext:
+            runAsUser: 33
+            runAsGroup: 33
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: storage
+              mountPath: /var/www/html/storage
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: storage
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
