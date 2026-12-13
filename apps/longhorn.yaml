@@ -27,6 +27,9 @@ spec:
           # longhorn-system egress is private-only (infrastructure/longhorn/networkpolicy.yaml),
           # so the check is always refused and just logs warnings.
           upgradeChecker: false
+          # Automatically move volumes onto the newest engine image after a Longhorn
+          # upgrade, one volume per node at a time (live, no detach needed).
+          concurrentAutomaticEngineUpgradePerNodeLimit: 1
         defaultBackupStore:
           backupTarget: nfs://10.20.0.7:/volume1/longhorn-backup
         persistence:
