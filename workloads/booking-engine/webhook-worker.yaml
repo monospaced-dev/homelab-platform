@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: prepare-storage
-          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:9984d2f220a1dc497095db18c4422b7975d5ed8ec9fa67f820baf66c170bdbc7
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:3b12ae3263ab00cc519f869c4d5d5f7e73d9027105dbd479b1020d55e8380b75
           command:
             - mkdir
             - -p
@@ -63,7 +63,7 @@ spec:
               memory: 32Mi
       containers:
         - name: worker
-          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:9984d2f220a1dc497095db18c4422b7975d5ed8ec9fa67f820baf66c170bdbc7
+          image: ghcr.io/monospaced-dev/booking-engine-fpm@sha256:3b12ae3263ab00cc519f869c4d5d5f7e73d9027105dbd479b1020d55e8380b75
           command: ["php", "artisan", "webhooks:work"]
           envFrom:
             - configMapRef:
